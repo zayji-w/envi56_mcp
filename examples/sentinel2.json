@@ -1,0 +1,27 @@
+{
+  "output_dir": "D:/data/results",
+  "integrity": "sha256",
+  "scenes": [
+    {
+      "id": "S2_20210928",
+      "inputs": {
+        "red": "D:/data/S2_20210928/B04.tif",
+        "nir": "D:/data/S2_20210928/B08.tif",
+        "scl": "D:/data/S2_20210928/SCL.tif"
+      }
+    }
+  ],
+  "steps": [
+    {"id": "stack", "tool": "envi_layer_stack", "format": "dat",
+     "args": {"input_paths": ["$input.red", "$input.nir"]}},
+    {"id": "ndvi", "tool": "envi_spectral_index",
+     "args": {"input_path": "$step.stack", "index": "NDVI", "bands": {"red": 1, "nir": 2}, "scale": 0.0001}},
+    {"id": "masked", "tool": "envi_cloud_mask",
+     "args": {"input_path": "$input.scl", "method": "classes", "excluded_classes": [3, 8, 9, 10],
+              "reference_path": "$step.ndvi", "apply_to_reference": true}},
+    {"id": "stats", "tool": "envi_raster_statistics",
+     "args": {"input_path": "$step.masked", "histogram_bins": 16}},
+    {"id": "rgb", "tool": "envi_colorize_raster",
+     "args": {"input_path": "$step.masked", "minimum": 0.15, "maximum": 0.83, "palette": "vegetation"}}
+  ]
+}
